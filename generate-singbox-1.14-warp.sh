@@ -3,7 +3,7 @@ set -Eeuo pipefail
 umask 077
 
 PROGRAM=${0##*/}
-OUTPUT="./sing-box-warp-1.14.json"
+OUTPUT="/root/sing-box-warp-1.14.txt"
 LISTEN="127.0.0.1"
 PORT=2080
 ENDPOINT="engage.cloudflareclient.com"
@@ -18,7 +18,6 @@ usage() {
 生成可供 sing-box 1.14 使用的 Cloudflare WARP 完整配置。
 
 选项：
-  -o, --output FILE       输出文件（默认：./sing-box-warp-1.14.json）
       --listen ADDRESS    mixed 代理监听地址（默认：127.0.0.1）
   -p, --port PORT         mixed 代理端口（默认：2080）
       --endpoint HOST     WARP 接入点（默认：engage.cloudflareclient.com）
@@ -28,8 +27,10 @@ usage() {
   -h, --help              显示帮助
 
 示例：
-  bash $PROGRAM -o /etc/sing-box/config.json
-  sing-box run -c /etc/sing-box/config.json
+  sudo bash $PROGRAM
+
+配置只会生成到：/root/sing-box-warp-1.14.txt
+脚本不会写入 /etc/sing-box，也不会启动或重启 sing-box。
 
 本地 SOCKS/HTTP 代理地址：LISTEN:PORT（默认 127.0.0.1:2080）
 EOF
@@ -41,7 +42,6 @@ need() { command -v "$1" >/dev/null 2>&1 || die "缺少依赖：$1"; }
 
 while (($#)); do
   case "$1" in
-    -o|--output) [[ $# -ge 2 ]] || die "$1 缺少参数"; OUTPUT=$2; shift 2 ;;
     --listen) [[ $# -ge 2 ]] || die "$1 缺少参数"; LISTEN=$2; shift 2 ;;
     -p|--port) [[ $# -ge 2 ]] || die "$1 缺少参数"; PORT=$2; shift 2 ;;
     --endpoint) [[ $# -ge 2 ]] || die "$1 缺少参数"; ENDPOINT=$2; shift 2 ;;
@@ -53,6 +53,7 @@ while (($#)); do
   esac
 done
 
+((EUID == 0)) || die "请使用 root 用户运行，配置将保存到 $OUTPUT"
 [[ $PORT =~ ^[0-9]+$ ]] && ((PORT >= 1 && PORT <= 65535)) || die "代理端口无效：$PORT"
 [[ $ENDPOINT_PORT =~ ^[0-9]+$ ]] && ((ENDPOINT_PORT >= 1 && ENDPOINT_PORT <= 65535)) || die "WARP 端口无效：$ENDPOINT_PORT"
 [[ $MTU =~ ^[0-9]+$ ]] && ((MTU >= 1280 && MTU <= 9000)) || die "MTU 应为 1280–9000"
