@@ -1,6 +1,8 @@
-# sing-box 1.14 WARP 配置生成器
+# sing-box 1.14 / Surge WARP 配置生成器
 
 一个独立的 Bash 脚本，用来注册免费的 Cloudflare WARP 设备，并生成适用于 **sing-box 1.14** 的完整配置文件。
+
+仓库同时提供 `generate-surge-warp.sh`，可注册独立的 WARP 设备并生成适用于 **Surge Mac 6.9.0+ / Surge iOS 5.20.0+** 的 WireGuard 配置。
 
 脚本使用新版 `endpoints.type = "wireguard"` 格式，不使用已被移除的旧版 WireGuard outbound。生成的配置定义了一个 mixed 代理端口，应用后同时支持 SOCKS5 和 HTTP。
 
@@ -68,6 +70,19 @@ chmod +x generate-singbox-1.14-warp.sh
 ```bash
 sudo ./generate-singbox-1.14-warp.sh
 ```
+
+生成 Surge 配置：
+
+```bash
+curl -fLO https://raw.githubusercontent.com/akaagiao1/sing-box-warp/main/generate-surge-warp.sh
+chmod +x generate-surge-warp.sh
+sudo ./generate-surge-warp.sh
+```
+
+Surge 配置默认保存到 `/root/surge-warp.conf`。将该文件导入 Surge 后，可在 `Proxy` 策略组中选择 `WARP`。也可以用 `-o FILE` 指定输出位置。
+
+> [!IMPORTANT]
+> Surge 配置包含设备专属 WireGuard 私钥。请勿提交到公开仓库或分享给他人。
 
 生成结果：
 
